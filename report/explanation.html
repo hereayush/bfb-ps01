@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paycheque Finder · S1-shop-037</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f6f8fa; color: #1f2328; }
+  .wrap { max-width: 1100px; margin: 0 auto; background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #eaeef2; padding-bottom: 12px; }
+  h1 { font-size: 18px; margin: 0; }
+  .sub { font-size: 13px; color: #57606a; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0; }
+  .card { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; }
+  .card .lbl { font-size: 12px; color: #57606a; }
+  .card .val { font-size: 22px; font-weight: 700; margin-top: 4px; color: #0969da; }
+  .banner { padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 13px; line-height: 1.45; }
+  .banner.warn { background: #fff8c5; border: 1px solid #d4a72c; }
+  .banner.ok { background: #dafbe1; border: 1px solid #2da44e; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+  h2 { font-size: 14px; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border-bottom: 1px solid #eaeef2; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f6f8fa; font-weight: 600; }
+  .num { text-align: right; white-space: nowrap; font-weight: 600; }
+  .hi { color: #4b5563; }
+  .muted { color: #6e7781; text-align: center; }
+  code { font-size: 11px; background: #f0f2f4; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>PS-01 Paycheque Finder · Income &amp; Affordability Summary / आय और ऋण पात्रता सारांश</h1>
+      <div class="sub">Case ID: <strong>S1-shop-037</strong> &nbsp;|&nbsp; Months Available / उपलब्ध महीने: <strong>1</strong></div>
+    </div>
+    <div class="sub">28% Conservative EMI Rule / 28% सुरक्षित ईएमआई नियम</div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="lbl">Stable Monthly Income<br>स्थिर मासिक आय</div>
+      <div class="val">₹17,393</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Conservative Lower Bound<br>न्यूनतम सुरक्षित आय</div>
+      <div class="val">₹10,436</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Existing Monthly EMI<br>मौजूदा मासिक ईएमआई</div>
+      <div class="val">₹0</div>
+    </div>
+    <div class="card">
+      <div class="lbl">Recommended Max EMI<br>अधिकतम अनुशंसित ईएमआई</div>
+      <div class="val">₹4,870</div>
+    </div>
+  </div>
+
+  <div class="banner warn">
+    <div><strong>English:</strong> THIN-DATA MODE (1 Month Available): We CAN observe current-month inflows and active EMI debits, and flag obvious loans/refunds/P2P gifts. We CANNOT confirm cross-month income stability or seasonal swings, so a 10% safety haircut and wider lower bound (60%) are applied.</div>
+    <div style="margin-top:6px;"><strong>हिन्दी:</strong> कम डेटा मोड (केवल 1 महीने का विवरण): हम इस महीने की आय और सक्रिय ईएमआई देख सकते हैं, तथा लोन/रिफंड/व्यक्तिगत ट्रांसफर को अलग कर सकते हैं। लेकिन हम कई महीनों की स्थिरता या मौसमी उतार-चढ़ाव की पुष्टि नहीं कर सकते, इसलिए 10% सुरक्षा कटौती और 60% न्यूनतम सीमा लागू की गई है।</div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <h2>Relied-Upon Income Transactions / आय में शामिल लेन-देन (Total ₹19,325)</h2>
+      <table>
+        <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
+        <tbody><tr><td>2026-02-07</td><td class='num'>₹2,568</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-11</td><td class='num'>₹2,291</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-12</td><td class='num'>₹1,570</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-12</td><td class='num'>₹2,647</td><td><code>UPI/MANOJ T/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-18</td><td class='num'>₹1,647</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-20</td><td class='num'>₹1,342</td><td><code>UPI/ARJUN D/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-21</td><td class='num'>₹1,447</td><td><code>UPI/MANOJ T/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-22</td><td class='num'>₹1,242</td><td><code>UPI/9812345678@YBL/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-22</td><td class='num'>₹2,226</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
+<tr><td>2026-02-26</td><td class='num'>₹2,345</td><td><code>UPI/9988776655@PAYTM/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr></tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Ignored Credits &amp; Active EMIs / छोड़े गए क्रेडिट और सक्रिय ईएमआई (Ignored ₹0)</h2>
+      <table>
+        <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
+        <tbody><tr><td colspan="4" class="muted">None / कोई नहीं</td></tr></tbody>
+      </table>
+      <h2 style="margin-top:14px;">Active EMI Debits / सक्रिय ईएमआई कटौतियाँ</h2>
+      <table>
+        <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
+        <tbody><tr><td colspan="4" class="muted">None / कोई नहीं</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

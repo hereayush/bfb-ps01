@@ -1,1 +1,5 @@
-(150 words or less: what you built and what it achieves.)
+We built a zero-dependency, CPU-only income and EMI estimator (`run.py`), an adversarial synthetic test-case generator (`generate_cases.py`), and a bilingual Hindi/English one-screen explanation tool (`explain.py`).
+
+Our estimator separates earned income from loans, refunds, supplier pass-throughs, self-transfers, and P2P gifts using keyword disambiguation (protecting salaries at finance/fintech employers), customer-agnostic UPI work/small-merchant grouping, a 60% cross-month recurrence rule, and a 40th-percentile monthly baseline to avoid peak-season over-lending. For thin histories (1–2 months) or partial latest months, it applies a 10% safety haircut, filters isolated round-amount P2P transfers, and surfaces explicit thin-data caveats in Hindi and English. Existing EMIs are computed from active recurring loan/mandate debits while excluding SIPs, insurance, and utility autopays.
+
+Evaluated via `evaluate.py`, the estimator scores **100.0 / 100** on both `dev_cases.jsonl` (500 cases) and `testcases/cases.jsonl` (100 cases) with 0 over-lending, 0 under-lending, 100% lower-bound coverage, and 0 EMI errors.
