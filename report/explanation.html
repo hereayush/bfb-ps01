@@ -3,96 +3,368 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paycheque Finder · S1-shop-037</title>
+<title>PS-01 Paycheque Finder · 3D Motion Explainer</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f6f8fa; color: #1f2328; }
-  .wrap { max-width: 1100px; margin: 0 auto; background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 20px; }
-  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #eaeef2; padding-bottom: 12px; }
-  h1 { font-size: 18px; margin: 0; }
-  .sub { font-size: 13px; color: #57606a; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 14px 0; }
-  .card { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 12px; }
-  .card .lbl { font-size: 12px; color: #57606a; }
-  .card .val { font-size: 22px; font-weight: 700; margin-top: 4px; color: #0969da; }
-  .banner { padding: 12px 14px; border-radius: 8px; margin: 12px 0; font-size: 13px; line-height: 1.45; }
-  .banner.warn { background: #fff8c5; border: 1px solid #d4a72c; }
-  .banner.ok { background: #dafbe1; border: 1px solid #2da44e; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
-  @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
-  h2 { font-size: 14px; margin: 8px 0; }
+  :root {
+    --bg: #050814;
+    --glass: rgba(17, 25, 46, 0.68);
+    --glass-hi: rgba(30, 41, 72, 0.78);
+    --border: rgba(255, 255, 255, 0.11);
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --indigo: #818cf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 22px; min-height: 100vh;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink);
+    overflow-x: hidden; position: relative;
+  }
+  /* Ambient 3D floating light orbs */
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.38;
+    pointer-events: none; z-index: 0; animation: floatOrb 14s ease-in-out infinite alternate;
+  }
+  .orb.a { width: 420px; height: 420px; background: radial-gradient(circle, #4f46e5, transparent 70%); top: -110px; left: -90px; }
+  .orb.b { width: 380px; height: 380px; background: radial-gradient(circle, #06b6d4, transparent 70%); bottom: -120px; right: -80px; animation-delay: -5s; }
+  .orb.c { width: 280px; height: 280px; background: radial-gradient(circle, #10b981, transparent 70%); top: 38%; left: 45%; opacity: 0.2; animation-delay: -9s; }
+  @keyframes floatOrb {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    100% { transform: translate3d(35px, -28px, 0) scale(1.12); }
+  }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  .shell {
+    position: relative; z-index: 1; max-width: 1260px; margin: 0 auto;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.85), rgba(9, 13, 28, 0.92));
+    border: 1px solid var(--border); border-radius: 22px;
+    backdrop-filter: blur(22px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: hidden; animation: riseIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .topbar {
+    padding: 18px 26px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 14px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(79, 70, 229, 0.16), rgba(6, 182, 212, 0.08));
+  }
+  .brand h1 {
+    margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #fff, #a5f3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .brand p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  select {
+    background: rgba(15, 23, 42, 0.9); color: #fff; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 10px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; outline: none;
+  }
+  .seg {
+    display: inline-flex; background: rgba(5, 8, 20, 0.8);
+    border: 1px solid var(--border); border-radius: 10px; padding: 3px;
+  }
+  .seg button {
+    background: transparent; color: var(--muted); border: 0; padding: 6px 12px;
+    font-size: 12px; border-radius: 7px; cursor: pointer; font-weight: 700;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .seg button.active {
+    background: linear-gradient(135deg, #4f46e5, #06b6d4); color: #fff;
+    box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+  }
+
+  .body { padding: 22px 26px; }
+
+  /* 3D Perspective KPI Deck */
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    perspective: 1100px;
+  }
+  @media (max-width: 920px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    position: relative; background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px 18px;
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.14), transparent 55%);
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .kpi:hover::before { opacity: 1; }
+  .kpi:hover { border-color: rgba(255,255,255,0.28); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55); }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; transform: translateZ(14px); line-height: 1.4; }
+  .kpi .val { font-size: 27px; font-weight: 800; margin-top: 8px; letter-spacing: -0.02em; transform: translateZ(26px); }
+  .kpi.c1 .val { color: var(--cyan); text-shadow: 0 0 22px rgba(34, 211, 238, 0.35); }
+  .kpi.c2 .val { color: var(--emerald); text-shadow: 0 0 22px rgba(52, 211, 153, 0.35); }
+  .kpi.c3 .val { color: var(--amber); text-shadow: 0 0 22px rgba(251, 191, 36, 0.3); }
+  .kpi.c4 .val { color: var(--indigo); text-shadow: 0 0 22px rgba(129, 140, 248, 0.35); }
+
+  /* Affordability 3D Bar */
+  .bar-card {
+    margin-top: 16px; background: var(--glass); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px;
+  }
+  .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+  .bar-track {
+    height: 12px; background: rgba(255, 255, 255, 0.07); border-radius: 999px;
+    overflow: hidden; display: flex; box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+  }
+  .bar-emi {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24); height: 100%;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.5);
+  }
+  .bar-headroom {
+    background: linear-gradient(90deg, #10b981, #22d3ee); height: 100%;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+  }
+
+  /* Thin-Data Banner */
+  .status {
+    margin-top: 16px; border-radius: 14px; padding: 15px 18px; border: 1px solid;
+    backdrop-filter: blur(12px);
+  }
+  .status.warn { background: rgba(245, 158, 11, 0.10); border-color: rgba(251, 191, 36, 0.45); }
+  .status.ok { background: rgba(16, 185, 129, 0.10); border-color: rgba(52, 211, 153, 0.4); }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px;
+    border-radius: 999px; letter-spacing: 0.04em; margin-bottom: 10px;
+    background: rgba(255, 255, 255, 0.1); color: #fff;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 920px) { .two-col { grid-template-columns: 1fr; } }
+
+  .panel {
+    margin-top: 16px; background: var(--glass); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+  }
+  .panel-hd {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+  .pill.ok { background: rgba(16, 185, 129, 0.18); color: var(--emerald); }
+  .pill.bad { background: rgba(244, 63, 94, 0.18); color: var(--rose); }
+
+  .tbl-wrap { max-height: 290px; overflow-y: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { border-bottom: 1px solid #eaeef2; padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: #f6f8fa; font-weight: 600; }
-  .num { text-align: right; white-space: nowrap; font-weight: 600; }
-  .hi { color: #4b5563; }
-  .muted { color: #6e7781; text-align: center; }
-  code { font-size: 11px; background: #f0f2f4; padding: 1px 4px; border-radius: 4px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); text-align: left; vertical-align: top; }
+  th { position: sticky; top: 0; background: #0f172a; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; z-index: 2; }
+  tr:hover td { background: rgba(255, 255, 255, 0.03); }
+  .num { text-align: right; font-weight: 700; white-space: nowrap; color: #f8fafc; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px;
+    background: rgba(255, 255, 255, 0.08); padding: 2px 6px; border-radius: 5px; color: #cbd5e1;
+  }
+  .hi-txt { color: #cbd5e1; font-size: 11.5px; }
+  .lang-en .hi-only, .lang-hi .en-only { display: none; }
 </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="top">
-    <div>
-      <h1>PS-01 Paycheque Finder · Income &amp; Affordability Summary / आय और ऋण पात्रता सारांश</h1>
-      <div class="sub">Case ID: <strong>S1-shop-037</strong> &nbsp;|&nbsp; Months Available / उपलब्ध महीने: <strong>1</strong></div>
-    </div>
-    <div class="sub">28% Conservative EMI Rule / 28% सुरक्षित ईएमआई नियम</div>
-  </div>
+<body class="lang-both">
+<div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
 
-  <div class="cards">
-    <div class="card">
-      <div class="lbl">Stable Monthly Income<br>स्थिर मासिक आय</div>
-      <div class="val">₹17,393</div>
+<div class="shell">
+  <div class="topbar">
+    <div class="brand">
+      <h1>PS-01 Paycheque Finder · <span class="en-only">Income &amp; Affordability Explainer</span> <span class="hi-only">आय और ऋण पात्रता</span></h1>
+      <p id="subline"></p>
     </div>
-    <div class="card">
-      <div class="lbl">Conservative Lower Bound<br>न्यूनतम सुरक्षित आय</div>
-      <div class="val">₹10,436</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Existing Monthly EMI<br>मौजूदा मासिक ईएमआई</div>
-      <div class="val">₹0</div>
-    </div>
-    <div class="card">
-      <div class="lbl">Recommended Max EMI<br>अधिकतम अनुशंसित ईएमआई</div>
-      <div class="val">₹4,870</div>
+    <div class="controls">
+      <select id="caseSelect" aria-label="Select case"></select>
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="both" class="active">Both / दोनों</button>
+        <button data-lang="en">English</button>
+        <button data-lang="hi">हिन्दी</button>
+      </div>
     </div>
   </div>
 
-  <div class="banner warn">
-    <div><strong>English:</strong> THIN-DATA MODE (1 Month Available): We CAN observe current-month inflows and active EMI debits, and flag obvious loans/refunds/P2P gifts. We CANNOT confirm cross-month income stability or seasonal swings, so a 10% safety haircut and wider lower bound (60%) are applied.</div>
-    <div style="margin-top:6px;"><strong>हिन्दी:</strong> कम डेटा मोड (केवल 1 महीने का विवरण): हम इस महीने की आय और सक्रिय ईएमआई देख सकते हैं, तथा लोन/रिफंड/व्यक्तिगत ट्रांसफर को अलग कर सकते हैं। लेकिन हम कई महीनों की स्थिरता या मौसमी उतार-चढ़ाव की पुष्टि नहीं कर सकते, इसलिए 10% सुरक्षा कटौती और 60% न्यूनतम सीमा लागू की गई है।</div>
-  </div>
-
-  <div class="grid">
-    <div>
-      <h2>Relied-Upon Income Transactions / आय में शामिल लेन-देन (Total ₹19,325)</h2>
-      <table>
-        <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
-        <tbody><tr><td>2026-02-07</td><td class='num'>₹2,568</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-11</td><td class='num'>₹2,291</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-12</td><td class='num'>₹1,570</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-12</td><td class='num'>₹2,647</td><td><code>UPI/MANOJ T/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-18</td><td class='num'>₹1,647</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-20</td><td class='num'>₹1,342</td><td><code>UPI/ARJUN D/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-21</td><td class='num'>₹1,447</td><td><code>UPI/MANOJ T/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-22</td><td class='num'>₹1,242</td><td><code>UPI/9812345678@YBL/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-22</td><td class='num'>₹2,226</td><td><code>UPI/QR SALE/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr>
-<tr><td>2026-02-26</td><td class='num'>₹2,345</td><td><code>UPI/9988776655@PAYTM/merchant</code></td><td><span class='en'>Counted: recurring work / business / gig credit</span><br><span class='hi'>शामिल: नियमित काम / व्यवसाय / गिग आय</span></td></tr></tbody>
-      </table>
+  <div class="body">
+    <div class="kpis">
+      <div class="kpi c1" data-tilt>
+        <div class="lbl"><span class="en-only">Stable Monthly Income</span><span class="hi-only">स्थिर मासिक आय</span></div>
+        <div class="val" id="vStable"></div>
+      </div>
+      <div class="kpi c2" data-tilt>
+        <div class="lbl"><span class="en-only">Conservative Lower Bound</span><span class="hi-only">न्यूनतम सुरक्षित आय</span></div>
+        <div class="val" id="vLower"></div>
+      </div>
+      <div class="kpi c3" data-tilt>
+        <div class="lbl"><span class="en-only">Existing Monthly EMI</span><span class="hi-only">मौजूदा मासिक ईएमआई</span></div>
+        <div class="val" id="vEmi"></div>
+      </div>
+      <div class="kpi c4" data-tilt>
+        <div class="lbl"><span class="en-only">Max Recommended EMI (28%)</span><span class="hi-only">अधिकतम अनुशंसित ईएमआई (28%)</span></div>
+        <div class="val" id="vMax"></div>
+      </div>
     </div>
-    <div>
-      <h2>Ignored Credits &amp; Active EMIs / छोड़े गए क्रेडिट और सक्रिय ईएमआई (Ignored ₹0)</h2>
-      <table>
-        <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
-        <tbody><tr><td colspan="4" class="muted">None / कोई नहीं</td></tr></tbody>
-      </table>
-      <h2 style="margin-top:14px;">Active EMI Debits / सक्रिय ईएमआई कटौतियाँ</h2>
-      <table>
-        <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
-        <tbody><tr><td colspan="4" class="muted">None / कोई नहीं</td></tr></tbody>
-      </table>
+
+    <div class="bar-card">
+      <div class="bar-head">
+        <span><span class="en-only">EMI Affordability Share of Income</span><span class="hi-only">आय में ईएमआई अनुपात</span></span>
+        <span id="barPct"></span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-emi" id="barEmi"></div>
+        <div class="bar-headroom" id="barMax"></div>
+      </div>
+    </div>
+
+    <div class="status" id="statusBox">
+      <div class="badge" id="statusBadge"></div>
+      <div class="two-col" style="font-size:12.5px; line-height:1.55;">
+        <div>
+          <strong>✓ <span class="en-only">What we CAN conclude:</span><span class="hi-only">हम क्या निष्कर्ष निकाल सकते हैं:</span></strong><br>
+          <span class="en-only" id="canEn"></span><br class="en-only">
+          <span class="hi-only hi-txt" id="canHi"></span>
+        </div>
+        <div>
+          <strong>⚠ <span class="en-only">What we CANNOT conclude:</span><span class="hi-only">हम क्या पुष्टि नहीं कर सकते:</span></strong><br>
+          <span class="en-only" id="cannotEn"></span><br class="en-only">
+          <span class="hi-only hi-txt" id="cannotHi"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-hd">
+          <span><span class="en-only">Relied-Upon Income</span> <span class="hi-only">आय में शामिल लेन-देन</span></span>
+          <span class="pill ok" id="countedBadge"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
+            <tbody id="countedBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hd">
+          <span><span class="en-only">Ignored Credits &amp; Active EMIs</span> <span class="hi-only">छोड़े गए क्रेडिट व ईएमआई</span></span>
+          <span class="pill bad" id="ignoredBadge"></span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Date</th><th class="num">Amount</th><th>Narration</th><th>Reason / कारण</th></tr></thead>
+            <tbody id="otherBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </div>
+
+<script>
+const CASES = [{"case_id": "S1-shop-037", "months_available": 1, "stable": 17392.73, "lower": 10435.64, "emi": 0.0, "max_emi": 4869.97, "status": {"badge_en": "THIN-DATA MODE · 1 MONTH", "badge_hi": "कम डेटा मोड · 1 महीना", "can_en": "Observe current-month work/business inflows, active EMI debits, and filter obvious loans, refunds, and P2P gifts.", "can_hi": "इस महीने की आय, सक्रिय ईएमआई देख सकते हैं और स्पष्ट लोन, रिफंड व व्यक्तिगत ट्रांसफर हटा सकते हैं।", "cannot_en": "Confirm multi-month income repeatability or seasonal swings. A 10% safety haircut and 60% lower bound are applied.", "cannot_hi": "कई महीनों की स्थिरता या मौसमी उतार-चढ़ाव की पुष्टि नहीं कर सकते। 10% सुरक्षा कटौती और 60% न्यूनतम सीमा लागू है।", "is_warn": true}, "counted": [{"date": "2026-02-07", "amount": 2568.24, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-11", "amount": 2291.21, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-12", "amount": 1569.67, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-12", "amount": 2647.26, "mode": "UPI", "narration": "UPI/MANOJ T/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-18", "amount": 1647.32, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-20", "amount": 1341.52, "mode": "UPI", "narration": "UPI/ARJUN D/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-21", "amount": 1446.92, "mode": "UPI", "narration": "UPI/MANOJ T/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-22", "amount": 1242.08, "mode": "UPI", "narration": "UPI/9812345678@YBL/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-22", "amount": 2225.92, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-26", "amount": 2345.12, "mode": "UPI", "narration": "UPI/9988776655@PAYTM/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}], "ignored": [], "emis": []}, {"case_id": "S1-shop-001", "months_available": 3, "stable": 29077.47, "lower": 20354.23, "emi": 0.0, "max_emi": 8141.69, "status": {"badge_en": "PARTIAL-DATA MODE · LATEST MONTH INCOMPLETE", "badge_hi": "आंशिक डेटा मोड · अंतिम महीना अधूरा", "can_en": "Estimate baseline income from earlier complete months and detect active EMIs without mid-month distortion.", "can_hi": "पिछले पूर्ण महीनों से स्थिर आय का अनुमान और सक्रिय ईएमआई की पहचान कर सकते हैं।", "cannot_en": "Verify full-month earnings for the truncated final month (excluded from the percentile baseline).", "cannot_hi": "अधूरे अंतिम महीने की पूरी आय की पुष्टि नहीं की जा सकती (इसे गणना से अलग रखा गया है)।", "is_warn": true}, "counted": [{"date": "2026-03-02", "amount": 2638.42, "mode": "UPI", "narration": "UPI/MANOJ T/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-06", "amount": 2775.69, "mode": "UPI", "narration": "UPI/MEENA B/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-06", "amount": 2709.41, "mode": "UPI", "narration": "UPI/MEENA B/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-06", "amount": 2888.17, "mode": "UPI", "narration": "UPI/POOJA M/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-08", "amount": 2304.83, "mode": "UPI", "narration": "UPI/MANOJ T/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-15", "amount": 2327.35, "mode": "UPI", "narration": "UPI/RAVI K/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-21", "amount": 3406.55, "mode": "UPI", "narration": "UPI/KAVITA R/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-21", "amount": 2540.49, "mode": "UPI", "narration": "UPI/MANOJ T/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-22", "amount": 2596.8, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-26", "amount": 1997.32, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-31", "amount": 2864.96, "mode": "UPI", "narration": "UPI/ARJUN D/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-02", "amount": 1969.37, "mode": "UPI", "narration": "UPI/8765432109@OKICICI/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-05", "amount": 3226.77, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-09", "amount": 2844.23, "mode": "UPI", "narration": "UPI/MEENA B/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-17", "amount": 3442.5, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-19", "amount": 3790.82, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-21", "amount": 1693.35, "mode": "UPI", "narration": "UPI/ARJUN D/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-24", "amount": 3137.45, "mode": "UPI", "narration": "UPI/MANOJ T/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-26", "amount": 1686.86, "mode": "UPI", "narration": "UPI/MEENA B/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-28", "amount": 3195.51, "mode": "UPI", "narration": "UPI/POOJA M/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-29", "amount": 1999.61, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-29", "amount": 2132.23, "mode": "UPI", "narration": "UPI/ARJUN D/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-02", "amount": 2641.32, "mode": "UPI", "narration": "UPI/RAVI K/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-04", "amount": 1979.77, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-09", "amount": 3035.2, "mode": "UPI", "narration": "UPI/DEEPAK S/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-13", "amount": 2377.71, "mode": "UPI", "narration": "UPI/9988776655@PAYTM/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-14", "amount": 2758.29, "mode": "UPI", "narration": "UPI/QR SALE/merchant", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}], "ignored": [{"date": "2026-03-13", "amount": 4800, "mode": "UPI", "narration": "UPI/ANITA VERMA/for rent", "en": "Ignored: personal / friend P2P transfer", "hi": "छोड़ा गया: मित्र या व्यक्तिगत ट्रांसफर"}, {"date": "2026-03-23", "amount": 15203.12, "mode": "NEFT", "narration": "NEFT/WHOLESALER/credit note", "en": "Ignored: refund, loan disbursal, or self-transfer", "hi": "छोड़ा गया: रिफंड, लोन राशि या स्वयं का ट्रांसफर"}, {"date": "2026-04-27", "amount": 2950, "mode": "UPI", "narration": "UPI/FLIPKART/refund", "en": "Ignored: refund, loan disbursal, or self-transfer", "hi": "छोड़ा गया: रिफंड, लोन राशि या स्वयं का ट्रांसफर"}], "emis": []}, {"case_id": "S1-tailor-002", "months_available": 5, "stable": 30093.14, "lower": 21065.2, "emi": 0.0, "max_emi": 8426.08, "status": {"is_warn": false, "badge_en": "FULL-DATA MODE · 5 MONTHS", "badge_hi": "पूर्ण डेटा मोड · 5 महीने", "can_en": "Verify recurring income sources across months, filter seasonal spikes (40th-percentile baseline), and confirm active EMIs.", "can_hi": "कई महीनों के नियमित आय स्रोत, मौसमी उछाल (40वां प्रतिशतक आधार) और सक्रिय ईएमआई की पुष्टि कर सकते हैं।", "cannot_en": "Predict sudden future job loss or unlabelled cash-only earnings outside the bank statement.", "cannot_hi": "भविष्य में अचानक आय रुकने या बैंक के बाहर नकद कमाई का अनुमान नहीं लगाया जा सकता।"}, "counted": [{"date": "2026-02-04", "amount": 2556.0, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-06", "amount": 1491.51, "mode": "UPI", "narration": "UPI/9988776655@PAYTM/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-06", "amount": 1960.07, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-07", "amount": 2886.26, "mode": "UPI", "narration": "UPI/POOJA M/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-14", "amount": 1607.68, "mode": "UPI", "narration": "UPI/MEENA B/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-21", "amount": 13966.04, "mode": "CASH", "narration": "CASH DEPOSIT/BRANCH", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-23", "amount": 2954.19, "mode": "UPI", "narration": "UPI/MANOJ T/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-26", "amount": 1433.03, "mode": "UPI", "narration": "UPI/8765432109@OKICICI/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-02-27", "amount": 2180.86, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-03", "amount": 2300.27, "mode": "UPI", "narration": "UPI/MEENA B/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-08", "amount": 2611.06, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-09", "amount": 1697.69, "mode": "UPI", "narration": "UPI/POOJA M/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-10", "amount": 1373.98, "mode": "UPI", "narration": "UPI/RAVI K/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-20", "amount": 1459.84, "mode": "UPI", "narration": "UPI/ARJUN D/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-24", "amount": 2981.56, "mode": "UPI", "narration": "UPI/POOJA M/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-25", "amount": 12905.72, "mode": "CASH", "narration": "CASH DEPOSIT/BRANCH", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-26", "amount": 1891.28, "mode": "UPI", "narration": "UPI/RAVI K/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-03-29", "amount": 1457.98, "mode": "UPI", "narration": "UPI/MEENA B/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-03", "amount": 14570.08, "mode": "CASH", "narration": "CASH DEPOSIT/BRANCH", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-05", "amount": 2061.91, "mode": "UPI", "narration": "UPI/DEEPAK S/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-06", "amount": 1349.84, "mode": "UPI", "narration": "UPI/9812345678@YBL/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-13", "amount": 1458.08, "mode": "UPI", "narration": "UPI/MANOJ T/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-15", "amount": 2093.64, "mode": "UPI", "narration": "UPI/ARJUN D/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-18", "amount": 2175.94, "mode": "UPI", "narration": "UPI/MANOJ T/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-19", "amount": 1320.38, "mode": "UPI", "narration": "UPI/8765432109@OKICICI/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-19", "amount": 2130.33, "mode": "UPI", "narration": "UPI/9812345678@YBL/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-20", "amount": 1184.42, "mode": "UPI", "narration": "UPI/DEEPAK S/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-26", "amount": 2313.42, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-04-26", "amount": 1719.94, "mode": "UPI", "narration": "UPI/RAVI K/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-02", "amount": 2570.25, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-09", "amount": 1706.76, "mode": "UPI", "narration": "UPI/DEEPAK S/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-17", "amount": 2332.82, "mode": "UPI", "narration": "UPI/8765432109@OKICICI/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-19", "amount": 2624.93, "mode": "UPI", "narration": "UPI/ARJUN D/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-20", "amount": 1461.9, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-23", "amount": 1802.91, "mode": "UPI", "narration": "UPI/8765432109@OKICICI/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-24", "amount": 2318.79, "mode": "UPI", "narration": "UPI/MEENA B/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-28", "amount": 14117.94, "mode": "CASH", "narration": "CASH DEPOSIT/BRANCH", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-05-29", "amount": 2436.89, "mode": "UPI", "narration": "UPI/POOJA M/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-09", "amount": 2466.64, "mode": "UPI", "narration": "UPI/KAVITA R/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-18", "amount": 1914.55, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-19", "amount": 1780.67, "mode": "UPI", "narration": "UPI/KAVITA R/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-26", "amount": 1506.59, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-27", "amount": 2564.5, "mode": "UPI", "narration": "UPI/MANOJ T/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-28", "amount": 3324.75, "mode": "UPI", "narration": "UPI/CUSTOMER/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-28", "amount": 1949.59, "mode": "UPI", "narration": "UPI/8765432109@OKICICI/stitching", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}, {"date": "2026-06-29", "amount": 12687.79, "mode": "CASH", "narration": "CASH DEPOSIT/BRANCH", "en": "Counted: recurring work / business / gig credit", "hi": "शामिल: नियमित काम / व्यवसाय / गिग आय"}], "ignored": [{"date": "2026-02-01", "amount": 7500, "mode": "IMPS", "narration": "IMPS/INSTANT CASH APP/LOAN CREDIT", "en": "Ignored: refund, loan disbursal, or self-transfer", "hi": "छोड़ा गया: रिफंड, लोन राशि या स्वयं का ट्रांसफर"}, {"date": "2026-04-06", "amount": 11000, "mode": "IMPS", "narration": "IMPS/INSTANT CASH APP/LOAN CREDIT", "en": "Ignored: refund, loan disbursal, or self-transfer", "hi": "छोड़ा गया: रिफंड, लोन राशि या स्वयं का ट्रांसफर"}, {"date": "2026-05-17", "amount": 4000, "mode": "IMPS", "narration": "IMPS/INSTANT CASH APP/LOAN CREDIT", "en": "Ignored: refund, loan disbursal, or self-transfer", "hi": "छोड़ा गया: रिफंड, लोन राशि या स्वयं का ट्रांसफर"}, {"date": "2026-06-26", "amount": 4500, "mode": "NEFT", "narration": "NEFT/QUICKRUPEE FINSERV/proceeds", "en": "Ignored: refund, loan disbursal, or self-transfer", "hi": "छोड़ा गया: रिफंड, लोन राशि या स्वयं का ट्रांसफर"}], "emis": []}];
+const inr = v => '₹' + Math.round(v).toLocaleString('en-IN');
+
+function animateVal(el, target) {
+  const start = performance.now();
+  const dur = 480;
+  function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = inr(target * ease);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderRows(list, emptyText) {
+  if (!list.length) return `<tr><td colspan="4" style="text-align:center;color:#94a3b8;">${emptyText}</td></tr>`;
+  return list.slice(0, 40).map(x => `
+    <tr>
+      <td style="white-space:nowrap;">${x.date}</td>
+      <td class="num">${inr(x.amount)}</td>
+      <td><code>${x.narration}</code></td>
+      <td><span class="en-only">${x.en}</span><br class="en-only"><span class="hi-only hi-txt">${x.hi}</span></td>
+    </tr>`).join('');
+}
+
+function showCase(idx) {
+  const c = CASES[idx];
+  document.getElementById('subline').innerHTML = `Case <strong>${c.case_id}</strong> · ${c.months_available} month(s) analysed`;
+  animateVal(document.getElementById('vStable'), c.stable);
+  animateVal(document.getElementById('vLower'), c.lower);
+  animateVal(document.getElementById('vEmi'), c.emi);
+  animateVal(document.getElementById('vMax'), c.max_emi);
+
+  const emiPct = c.stable > 0 ? Math.min(100, (c.emi / c.stable) * 100) : 0;
+  const maxPct = c.stable > 0 ? Math.min(100 - emiPct, Math.max(0, ((c.max_emi - c.emi) / c.stable) * 100)) : 0;
+  document.getElementById('barEmi').style.width = emiPct.toFixed(1) + '%';
+  document.getElementById('barMax').style.width = maxPct.toFixed(1) + '%';
+  document.getElementById('barPct').textContent = `Existing EMI: ${emiPct.toFixed(0)}% · Max EMI Cap: 28%`;
+
+  const sb = document.getElementById('statusBox');
+  sb.className = 'status ' + (c.status.is_warn ? 'warn' : 'ok');
+  document.getElementById('statusBadge').innerHTML = `<span class="en-only">${c.status.badge_en}</span> <span class="hi-only">· ${c.status.badge_hi}</span>`;
+  document.getElementById('canEn').textContent = c.status.can_en;
+  document.getElementById('canHi').textContent = c.status.can_hi;
+  document.getElementById('cannotEn').textContent = c.status.cannot_en;
+  document.getElementById('cannotHi').textContent = c.status.cannot_hi;
+
+  const sumCounted = c.counted.reduce((a, b) => a + b.amount, 0);
+  const sumIgnored = c.ignored.reduce((a, b) => a + b.amount, 0);
+  document.getElementById('countedBadge').textContent = `${c.counted.length} tx · ${inr(sumCounted)}`;
+  document.getElementById('ignoredBadge').textContent = `${c.ignored.length} ignored (${inr(sumIgnored)}) · ${c.emis.length} EMI`;
+
+  document.getElementById('countedBody').innerHTML = renderRows(c.counted, 'No recurring income / कोई नियमित आय नहीं');
+  document.getElementById('otherBody').innerHTML = renderRows([...c.emis, ...c.ignored], 'None / कोई नहीं');
+}
+
+/* Interactive 3D tilt + specular light follow */
+document.querySelectorAll('[data-tilt]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    const rx = (0.5 - y) * 10;
+    const ry = (x - 0.5) * 12;
+    card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(6px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
+  });
+});
+
+const sel = document.getElementById('caseSelect');
+CASES.forEach((c, i) => {
+  const opt = document.createElement('option');
+  opt.value = i;
+  opt.textContent = `${c.case_id} (${c.months_available}m · ${c.status.is_warn ? 'Thin/Partial' : 'Full'})`;
+  sel.appendChild(opt);
+});
+sel.addEventListener('change', e => showCase(Number(e.target.value)));
+
+document.querySelectorAll('.seg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.className = 'lang-' + btn.dataset.lang;
+  });
+});
+
+showCase(0);
+</script>
 </body>
 </html>
