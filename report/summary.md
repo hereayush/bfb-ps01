@@ -1,1 +1,5 @@
-(150 words or less: what you built and what it achieves.)
+We built a zero-dependency, CPU-only income and EMI estimator (`run.py`), an adversarial synthetic test-case generator (`generate_cases.py`), an independent stress-test suite (`stress_cases.py`), and a bilingual Hindi/English one-screen explanation tool (`explain.py`).
+
+The estimator separates earned income from loans (including keyword-free loan apps and salary advances), refunds, supplier pass-throughs, self-transfers and family transfers, while protecting salaries at finance employers. It groups customer-agnostic UPI work inflows, requires a 60% cross-month recurrence, and uses a 40th-percentile baseline to avoid peak-season over-lending. Thin or partial histories get a 10% haircut and Hindi/English caveats. Existing EMIs count only loans still running, excluding SIPs, insurance and utilities.
+
+`evaluate.py` scores 100.0 / 100 on `dev_cases.jsonl` (500 cases) and `testcases/cases.jsonl` (100 cases), and about 99 on 192 independent stress cases, with no over-lending.
