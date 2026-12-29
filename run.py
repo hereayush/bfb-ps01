@@ -5,22 +5,51 @@ import math
 import re
 import statistics
 
-# Explicit salary / work-income cues (override ambiguous employer words like FINSERV/FINANCE).
-SALARY_WORDS = ("SALARY", "PAYROLL", "WAGES", "STIPEND", "SALARIED")
+def _words(*phrases):
+    """Whole-word matcher, so 'SELF' does not fire on 'SELFIE STUDIO' or 'LOAN' on 'LOANWALA'."""
+    return re.compile(r"\b(?:" + "|".join(phrases) + r")\b")
 
-# Strong non-income cues that are never earned income.
-STRONG_NOT_INCOME_WORDS = (
-    "REFUND", "REVERSAL", "RETURN", "CASHBACK", "CANCEL",
-    "LOAN", "DISBURS", "PROCEEDS", "CREDIT NOTE", "ADJUSTMENT",
-    "SELF", "OWN ACCOUNT", "OWN SAVINGS", "XFER", "CHQ RETURN", "BOUNCE",
+
+# Explicit salary / work-income cues (override ambiguous employer words like FINSERV/FINANCE).
+# Whole-word, so 'EARLYSALARY' (a loan app) is not mistaken for a salary.
+SALARY_RE = _words("SALARY", "PAYROLL", "WAGES", "STIPEND", "SALARIED")
+
+# Credits that are borrowed money, whatever else the narration says. Checked on the full text.
+LOAN_RE = _words(
+    r"\w*LOANS?", r"DISBURS\w*", "PROCEEDS", r"SALARY ADVANCE", r"ADVANCE SALARY", r"SAL ADV\w*",
+    "PAYDAY", "INSTANT CASH", "QUICK CASH", "CREDIT ?LINE", "EASY CASH",
+    # common instant-loan apps (no 'loan' in their narrations)
+    "KREDITBEE", "STASHFIN", "MONEYTAP", "MONEYVIEW", "NAVI", "PAYSENSE", "LAZYPAY", "KISSHT",
+    "FIBE", "EARLYSALARY", "FLEXSALARY", "CASHE", "ZESTMONEY", "TRUEBALANCE", "MPOKKET",
+    "FATAKPAY", "RAPIDMONEY", "QUICKRUPEE", "MONEYTAP", "SLICE", "UNICARDS", r"KREDIT\w*",
+)
+
+# Refunds, reversals and own-account moves. Checked on the whole narration, except that on a
+# UPI credit with a clear business purpose ('/merchant', '/stitching' ...) only the purpose is
+# checked, because the payer's name ('SELFIE STUDIO', 'RETURN GIFT CORNER') is not the reason
+# for the payment.
+REFUND_RE = _words(
+    r"REFUND\w*", r"REVERS\w*", r"RETURN(?:S|ED)?", "CASHBACK", r"CANCEL\w*",
+    "CREDIT NOTE", "ADJUSTMENT", "SELF", "OWN ACCOUNT", "OWN SAVINGS", "XFER",
+    "ADVANCE",   # a bare 'advance' is usually a salary/cash advance; 'advance for stitching' keeps its business purpose
+    r"CHQ RETURN", r"BOUNCE\w*",
+)
+BUSINESS_PURPOSE_RE = _words(
+    "STITCHING", "TAILOR", "QR", "SALE", "MERCHANT", "SHOP", "TUITION", "FEE", "WAGES",
+    "INVOICE", "FREELANCE", "RIDES", "DELIVERY", "REPAIR", "SALON", "KIRANA",
 )
 
 # Ambiguous financial/transfer cues: exclude unless accompanied by strong salary/work cues.
-WEAK_NOT_INCOME_WORDS = ("FINSERV", "FINANCE", "INTEREST", "TRANSFER")
+WEAK_NOT_INCOME_RE = _words(
+    "FINSERV", "FINANCE", "INTEREST", "TRANSFER", "CAPITAL", "MICRO CREDIT", "MICROFINANCE",
+    "NBFC", "FINCORP", "FINANCIERS",
+)
 
-# Personal / P2P transfer notes that indicate non-earned transfers (gifts, splits, etc.).
-P2P_NOTE_RE = re.compile(
-    r"\b(GIFT|FOR RENT|DINNER|LUNCH|PARTY|FRIEND|BORROW|SPLIT|BHAI|HELP)\b"
+# Personal / family transfers (gifts, splits, pocket money ...) are not earned income.
+P2P_NOTE_RE = _words(
+    "GIFT", "FOR RENT", "DINNER", "LUNCH", "PARTY", "FRIEND", "BORROW", "SPLIT", "BHAI", "HELP",
+    "SUPPORT", "POCKET MONEY", "ALLOWANCE", "FAMILY", "FATHER", "MOTHER", "PAPA", "MAMA",
+    "BROTHER", "SISTER", "WIFE", "HUSBAND", "BHAIYA", "DIDI", "REMITTANCE",
 )
 
 # Business / gig / work purpose tokens in UPI narrations.
@@ -31,10 +60,12 @@ WORK_PURPOSE_WORDS = (
 )
 
 # Debits that look like loan instalments vs. non-loan autopays (SIPs, utilities, insurance).
-EMI_STRONG_WORDS = ("EMI", "INSTAL", "REPAY", "LOAN", "FINSERV", "FINANCE", "CAPITAL", "MICRO CREDIT")
+EMI_DEFINITE_RE = _words("EMI", r"\w*LOANS?", "REPAY", "REPAYMENT")      # always a loan payment
+EMI_STRONG_WORDS = ("INSTAL", "FINSERV", "FINANCE", "CAPITAL", "MICRO CREDIT")
 AUTOPAY_WORDS = ("NACH", "ECS", "ACH D", "AUTOPAY", "MANDATE")
-NON_EMI_AUTOPAY_WORDS = (
-    "SIP", "MUTUAL FUND", "INSURANCE", "LIC", "POLICY",
+# Whole words: 'LIC' must not match 'PUBLIC', 'RENT' must not match 'PARENT' or 'CURRENT'.
+NON_EMI_AUTOPAY_RE = _words(
+    "SIP", "MUTUAL FUND", "MF", "INSURANCE", "LIC", "POLICY", "PREMIUM",
     "ELECTRICITY", "WATER", "BROADBAND", "JIO", "AIRTEL", "DTH",
     "RENT", "NETFLIX", "SPOTIFY", "GYM",
 )
@@ -59,21 +90,28 @@ def classify_credit(t):
     if t.get("direction") != "credit" or t.get("amount", 0) <= 0:
         return False, "not_credit"
     text = t.get("narration", "").upper()
+    parts = [p.strip() for p in text.split("/")]
+    last_part = parts[-1] if parts else ""
 
-    # Strong non-income cues (refunds, loans, self-transfers) win first.
-    if _has_any(text, STRONG_NOT_INCOME_WORDS):
+    # Borrowed money is never income, even when the narration also says SALARY (salary-advance apps).
+    if LOAN_RE.search(text):
+        return False, "non_income_keyword"
+
+    # Refunds / own-account moves. On a clearly business UPI credit, judge by the purpose only.
+    is_business_upi = t.get("mode") == "UPI" and len(parts) >= 3 and BUSINESS_PURPOSE_RE.search(last_part)
+    if REFUND_RE.search(last_part if is_business_upi else text):
         return False, "non_income_keyword"
 
     # Explicit salary/wages/payroll overrides ambiguous employer words like FINSERV/FINANCE.
-    is_salary_like = _has_any(text, SALARY_WORDS)
-    if not is_salary_like and _has_any(text, WEAK_NOT_INCOME_WORDS):
+    is_salary_like = bool(SALARY_RE.search(text))
+    if not is_salary_like and not is_business_upi and WEAK_NOT_INCOME_RE.search(text):
         return False, "financial_or_transfer_keyword"
 
-    # P2P personal notes (e.g. UPI/NAME/gift, UPI/NAME/sent, UPI/NAME/for rent).
-    parts = [p.strip() for p in text.split("/")]
-    last_part = parts[-1] if parts else ""
-    if P2P_NOTE_RE.search(text) or (t.get("mode") == "UPI" and last_part == "SENT"):
-        return False, "p2p_personal_transfer"
+    # P2P / family notes (e.g. UPI/NAME/gift, UPI/NAME/sent, UPI/NAME/pocket money).
+    # A real salary or a clear business purpose is not cancelled by a stray word like HELP or PARTY.
+    if not is_salary_like and not is_business_upi:
+        if P2P_NOTE_RE.search(text) or (t.get("mode") == "UPI" and last_part == "SENT"):
+            return False, "p2p_personal_transfer"
 
     return True, ("salary_or_payroll" if is_salary_like else "income_candidate")
 
@@ -83,7 +121,9 @@ def is_emi(t):
     if t.get("direction") != "debit" or t.get("amount", 0) <= 0:
         return False
     text = t.get("narration", "").upper()
-    if _has_any(text, NON_EMI_AUTOPAY_WORDS):
+    if EMI_DEFINITE_RE.search(text):          # 'LIC HOUSING FINANCE EMI' is a loan, not an insurance premium
+        return True
+    if NON_EMI_AUTOPAY_RE.search(text):
         return False
     if _has_any(text, EMI_STRONG_WORDS):
         return True
@@ -122,23 +162,42 @@ def _detect_partial_latest_month(tx, months):
 
 
 def _compute_existing_emi(tx, months):
-    """Compute active monthly EMI obligation without diluting mid-window loans with zero-months."""
+    """Monthly EMI that is still running at the end of the statement.
+
+    A loan counts as active if it was paid in the latest month, or if the latest month has not
+    reached its usual due day yet (the data stops mid-month). A loan that stopped being paid
+    earlier is treated as closed, so it does not reduce what the borrower can afford.
+    """
     emi_txs = [t for t in tx if is_emi(t)]
     if not emi_txs or not months:
         return 0.0, []
 
     latest_m = months[-1]
+    prev_m = months[-2] if len(months) >= 2 else None
+    latest_days = [int(t["date"][8:10]) for t in tx if t["date"][:7] == latest_m and len(t["date"]) >= 10]
+    last_day_seen = max(latest_days) if latest_days else 31
+
     by_source = {}
     for t in emi_txs:
         key = re.sub(r"\d+", "#", t.get("narration", "").upper()).strip()
-        by_source.setdefault(key, {}).setdefault(t["date"][:7], 0.0)
-        by_source[key][t["date"][:7]] += t["amount"]
+        month_map = by_source.setdefault(key, {})
+        month_map.setdefault(t["date"][:7], [0.0, []])
+        month_map[t["date"][:7]][0] += t["amount"]
+        month_map[t["date"][:7]][1].append(int(t["date"][8:10]) if len(t["date"]) >= 10 else 1)
 
     total_emi = 0.0
     for key, month_map in by_source.items():
-        # Count as active if present in the latest month or across at least 2 months.
-        if latest_m in month_map or len(month_map) >= 2:
-            total_emi += statistics.median(month_map.values())
+        amounts = [v[0] for v in month_map.values()]
+        if latest_m in month_map:
+            active = True
+        elif prev_m in month_map:
+            # not paid yet this month: still active only if its usual due day is after the data ends
+            usual_day = statistics.median(month_map[prev_m][1])
+            active = usual_day > last_day_seen
+        else:
+            active = False
+        if active:
+            total_emi += statistics.median(amounts)
     return total_emi, emi_txs
 
 
@@ -187,20 +246,22 @@ def analyze_case(case):
         else:
             ignored.append((t, tag))
 
-    # On 1-month thin files, filter isolated large round-number UPI P2P credits without work cues.
+    # On 1-month files nothing can be checked for repetition, so be careful with large round-number
+    # credits (typical of loan top-ups and personal transfers) that carry no salary or work cue.
+    # Cash deposits are left alone: round cash is normal for cash earners.
     if n == 1 and len(candidates) > 1:
         filtered = []
         for t, tag in candidates:
             text = t.get("narration", "").upper()
-            is_isolated_round_upi = (
-                t.get("mode") == "UPI"
+            is_isolated_round = (
+                t.get("mode") != "CASH"
                 and t["amount"] >= 2000
                 and t["amount"] % 500 == 0
                 and not _has_any(text, WORK_PURPOSE_WORDS)
-                and not _has_any(text, SALARY_WORDS)
+                and not SALARY_RE.search(text)
             )
-            if is_isolated_round_upi:
-                ignored.append((t, "thin_file_unverified_round_upi"))
+            if is_isolated_round:
+                ignored.append((t, "thin_file_unverified_round_credit"))
             else:
                 filtered.append((t, tag))
         if filtered:

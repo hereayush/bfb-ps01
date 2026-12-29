@@ -24,3 +24,5 @@ When `months_available <= 2`, cross-month repeatability cannot be fully verified
 - **Disguised Informal Loans:** A 1-month statement containing an unlabelled P2P credit of an odd (non-round) amount with no personal note cannot be distinguished from a genuine freelance/cash-job payout without multi-month history.
 - **Unlabelled Cash-Only Earners:** Borrowers who receive irregular cash deposits with generic narrations (`CASH DEPOSIT`) and no UPI trail can be under-estimated if deposits occur in fewer than 60% of months.
 - **Unmarked EMIs:** A loan repaid via a plain person-to-person UPI transfer (`UPI/NAME/pay`) without `EMI`, `LOAN`, `AUTOPAY`, `NACH`, or `ECS` cues will not be captured in `existing_emi`.
+- Loan or salary-advance apps that aren't in the keyword list can still pass as income on 1-month files.
+- "Existing EMI" counts only loans still running at the end of the statement, so closed loans are ignored.
