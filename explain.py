@@ -27,9 +27,13 @@ REASON_TEXT = {
         "Ignored: personal / friend P2P transfer",
         "छोड़ा गया: मित्र या व्यक्तिगत ट्रांसफर",
     ),
-    "thin_file_unverified_round_upi": (
+    "thin_file_unverified_round_credit": (
         "Ignored (thin-data safety): isolated round-amount UPI transfer",
         "छोड़ा गया (कम डेटा सुरक्षा): बिना कार्य विवरण वाला एकमुश्त यूपीआई ट्रांसफर",
+    ),
+    "supplier_passthrough": (
+        "Ignored: supplier / distributor pass-through, not earned income",
+        "छोड़ा गया: आपूर्तिकर्ता / वितरक पास-थ्रू, अर्जित आय नहीं",
     ),
     "non_recurring_credit": (
         "Ignored: did not repeat across enough months",

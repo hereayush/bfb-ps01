@@ -12,7 +12,7 @@ def _words(*phrases):
 
 # Explicit salary / work-income cues (override ambiguous employer words like FINSERV/FINANCE).
 # Whole-word, so 'EARLYSALARY' (a loan app) is not mistaken for a salary.
-SALARY_RE = _words("SALARY", "PAYROLL", "WAGES", "STIPEND", "SALARIED")
+SALARY_RE = _words("SALARY", "PAYROLL", r"WAGES?", "STIPEND", "SALARIED", "REMUNERATION")
 
 # Credits that are borrowed money, whatever else the narration says. Checked on the full text.
 LOAN_RE = _words(
@@ -22,6 +22,7 @@ LOAN_RE = _words(
     "KREDITBEE", "STASHFIN", "MONEYTAP", "MONEYVIEW", "NAVI", "PAYSENSE", "LAZYPAY", "KISSHT",
     "FIBE", "EARLYSALARY", "FLEXSALARY", "CASHE", "ZESTMONEY", "TRUEBALANCE", "MPOKKET",
     "FATAKPAY", "RAPIDMONEY", "QUICKRUPEE", "MONEYTAP", "SLICE", "UNICARDS", r"KREDIT\w*",
+    r"EARLY ?SALARY APP", "SMARTCOIN", "DHANI", "RUPEEK", "KRAZYBEE", "PAYMEINDIA", "BNPL",
 )
 
 # Refunds, reversals and own-account moves. Checked on the whole narration, except that on a
@@ -31,9 +32,11 @@ LOAN_RE = _words(
 REFUND_RE = _words(
     r"REFUND\w*", r"REVERS\w*", r"RETURN(?:S|ED)?", "CASHBACK", r"CANCEL\w*",
     "CREDIT NOTE", "ADJUSTMENT", "SELF", "OWN ACCOUNT", "OWN SAVINGS", "XFER",
+    r"CLAIM\w*", "MATURITY",
     "ADVANCE",   # a bare 'advance' is usually a salary/cash advance; 'advance for stitching' keeps its business purpose
     r"CHQ RETURN", r"BOUNCE\w*",
 )
+SUPPLIER_RE = _words("SUPPLIER", "DISTRIBUTOR", "WHOLESALER")
 BUSINESS_PURPOSE_RE = _words(
     "STITCHING", "TAILOR", "QR", "SALE", "MERCHANT", "SHOP", "TUITION", "FEE", "WAGES",
     "INVOICE", "FREELANCE", "RIDES", "DELIVERY", "REPAIR", "SALON", "KIRANA",
@@ -61,8 +64,8 @@ WORK_PURPOSE_WORDS = (
 
 # Debits that look like loan instalments vs. non-loan autopays (SIPs, utilities, insurance).
 EMI_DEFINITE_RE = _words("EMI", r"\w*LOANS?", "REPAY", "REPAYMENT")      # always a loan payment
-EMI_STRONG_WORDS = ("INSTAL", "FINSERV", "FINANCE", "CAPITAL", "MICRO CREDIT")
-AUTOPAY_WORDS = ("NACH", "ECS", "ACH D", "AUTOPAY", "MANDATE")
+EMI_STRONG_WORDS = ("INSTAL", "FINSERV", "FINANCE", "CAPITAL", "MICRO CREDIT", "LENDING")
+AUTOPAY_WORDS = ("NACH", "ECS", "ACH D", "AUTOPAY", "MANDATE", "AUTO DEBIT", "STANDING INSTRUCTION")
 # Whole words: 'LIC' must not match 'PUBLIC', 'RENT' must not match 'PARENT' or 'CURRENT'.
 NON_EMI_AUTOPAY_RE = _words(
     "SIP", "MUTUAL FUND", "MF", "INSURANCE", "LIC", "POLICY", "PREMIUM",
@@ -104,6 +107,8 @@ def classify_credit(t):
 
     # Explicit salary/wages/payroll overrides ambiguous employer words like FINSERV/FINANCE.
     is_salary_like = bool(SALARY_RE.search(text))
+    if not is_salary_like and not is_business_upi and SUPPLIER_RE.search(text):
+        return False, "supplier_passthrough"
     if not is_salary_like and not is_business_upi and WEAK_NOT_INCOME_RE.search(text):
         return False, "financial_or_transfer_keyword"
 
@@ -179,7 +184,9 @@ def _compute_existing_emi(tx, months):
 
     by_source = {}
     for t in emi_txs:
-        key = re.sub(r"\d+", "#", t.get("narration", "").upper()).strip()
+        # Keep short loan suffixes (EMI-101 vs EMI-102 are different loans); only long
+        # digit runs are variable reference numbers.
+        key = re.sub(r"\d{6,}", "#", t.get("narration", "").upper()).strip()
         month_map = by_source.setdefault(key, {})
         month_map.setdefault(t["date"][:7], [0.0, []])
         month_map[t["date"][:7]][0] += t["amount"]
@@ -287,6 +294,12 @@ def analyze_case(case):
         ):
             small_stream_months.add(t["date"][:7])
 
+    # Pooled recurrence for job/platform switches: a borrower who changes employer or gig
+    # platform mid-window has no single source in 60% of months, but salary (or platform
+    # payout) credits as a class recur. Pool those two classes for the recurrence test.
+    salary_months = {t["date"][:7] for t, _ in candidates if SALARY_RE.search(t.get("narration", "").upper())}
+    payout_months = {t["date"][:7] for t, _ in candidates if "PAYOUT" in t.get("narration", "").upper()}
+
     income_by_month = {m: 0.0 for m in tx_months}
     counted = []
     for t, tag in candidates:
@@ -297,7 +310,12 @@ def analyze_case(case):
             and t["date"][:7] in small_upi_months
             and len(small_stream_months) >= need
         )
-        if len(months_seen[key]) >= need or in_small_stream:
+        text_u = t.get("narration", "").upper()
+        in_pooled_stream = (
+            (SALARY_RE.search(text_u) and len(salary_months) >= need)
+            or ("PAYOUT" in text_u and len(payout_months) >= need)
+        )
+        if len(months_seen[key]) >= need or in_small_stream or in_pooled_stream:
             income_by_month[t["date"][:7]] += t["amount"]
             counted.append((t, tag))
         else:

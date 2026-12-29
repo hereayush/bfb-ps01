@@ -1,0 +1,301 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 5126 >>
+stream
+BT
+56 780 Td
+/FB 15 Tf
+(PS-01 Paycheque Finder - Decision Memo \(Team TB-098\)) Tj
+0 -13 Td
+/FR 10 Tf
+(PS-01 Paycheque Finder - Decision Memo) Tj
+0 -8 Td
+/FR 10 Tf
+() Tj
+0 -20 Td
+/FB 13 Tf
+(1. What We Counted as Income and Why) Tj
+0 -13 Td
+/FR 10 Tf
+(Self-employed and gig-economy borrowers earn in waves rather than a single 1st-of-the-month) Tj
+0 -13 Td
+/FR 10 Tf
+(salary. Our estimator in run.py identifies recurring earned cashflows across five patterns:) Tj
+0 -13 Td
+/FR 10 Tf
+(- Explicit Payroll / Wages: Credits containing SALARY, PAYROLL, WAGES, STIPEND, or SALARIED) Tj
+0 -13 Td
+/FR 10 Tf
+(are counted as earned income even when the employer name contains financial terms \(e.g.,) Tj
+0 -13 Td
+/FR 10 Tf
+(BAJAJ FINSERV OPS, APEX FINANCE SOLUTIONS\), preventing false exclusions of fintech/NBFC) Tj
+0 -13 Td
+/FR 10 Tf
+(employees.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Platform & Gig Payouts: Weekly or periodic IMPS/UPI payouts from delivery, ride-hailing,) Tj
+0 -13 Td
+/FR 10 Tf
+(and staffing platforms, normalized across week/month tags \(WEEK1-WEEK4, JAN-DEC\) so multi-) Tj
+0 -13 Td
+/FR 10 Tf
+(week payouts group into a single recurring source.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Merchant, Tailor & Freelance Inflows: Customer UPI/QR payments often arrive from different) Tj
+0 -13 Td
+/FR 10 Tf
+(customer names or VPAs every day. We group UPI credits by work purpose \(STITCHING, MERCHANT,) Tj
+0 -13 Td
+/FR 10 Tf
+(INVOICE, WAGES, PAYOUT, etc.\) and fall back to a high-frequency small-ticket UPI stream \(<=) Tj
+0 -13 Td
+/FR 10 Tf
+(Rs. 5,000, = 4 credits/month\) so varied customer names are not dropped by strict string) Tj
+0 -13 Td
+/FR 10 Tf
+(matching.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Cross-Month Recurrence & Conservative Baseline: A source is only counted if it appears in) Tj
+0 -13 Td
+/FR 10 Tf
+(at least 60% of observed months \(ceil\(0.6  months\)\). Salary credits and platform PAYOUT) Tj
+0 -13 Td
+/FR 10 Tf
+(credits are also pooled as a class for this test, so a borrower who switches employer or gig) Tj
+0 -13 Td
+/FR 10 Tf
+(platform mid-window \(no single source in 60% of months\) is not zeroed. To avoid over-lending) Tj
+0 -13 Td
+/FR 10 Tf
+(on festive or peak-season months \(e.g., tailors during Sept-Nov\), we take the 40th-) Tj
+0 -13 Td
+/FR 10 Tf
+(percentile monthly total rather than the mean or median.) Tj
+0 -8 Td
+/FR 10 Tf
+() Tj
+0 -20 Td
+/FB 13 Tf
+(2. What We Deliberately Ignored) Tj
+0 -13 Td
+/FR 10 Tf
+(Counting pass-through or borrowed money as income causes over-lending \(penalized 3x harder than) Tj
+0 -13 Td
+/FR 10 Tf
+(under-lending\). We explicitly exclude:) Tj
+0 -13 Td
+/FR 10 Tf
+(- Loans, Disbursals & Proceeds: Credits matching loan cues \(LOAN, DISBURS, PROCEEDS, salary) Tj
+0 -13 Td
+/FR 10 Tf
+(advances\) checked first so they win over any SALARY wording, a whole-word list of instant-) Tj
+0 -13 Td
+/FR 10 Tf
+(loan apps including keyword-free names \(KREDITBEE, NAVI, SMARTCOIN, DHANI, spaced EARLY) Tj
+0 -13 Td
+/FR 10 Tf
+(SALARY APP, -\), and non-salary FINSERV/FINANCE/CAPITAL transfer cues. Whole-word matching) Tj
+0 -13 Td
+/FR 10 Tf
+(keeps honest names like SELFIE STUDIO or LOANWALA TRADERS countable.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Refunds, Reversals & Supplier Pass-Throughs: REFUND, REVERSAL, RETURN, CASHBACK, CANCEL,) Tj
+0 -13 Td
+/FR 10 Tf
+(CREDIT NOTE, ADJUSTMENT, insurance CLAIM and MATURITY credits, plus any credit from a) Tj
+0 -13 Td
+/FR 10 Tf
+(SUPPLIER/DISTRIBUTOR/WHOLESALER without a salary cue \(stock money moving through the account) Tj
+0 -13 Td
+/FR 10 Tf
+(is not profit\). On a clear business UPI credit only the purpose segment is judged, so a) Tj
+0 -13 Td
+/FR 10 Tf
+(payer named RETURN GIFT CORNER is not dropped.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Self-Transfers & P2P Gifts/Splits: SELF, OWN ACCOUNT, OWN SAVINGS, XFER, plus UPI P2P) Tj
+0 -13 Td
+/FR 10 Tf
+(personal notes \(GIFT, FOR RENT, DINNER, LUNCH, PARTY, FRIEND, BORROW, SPLIT, BHAI, HELP, or) Tj
+0 -13 Td
+/FR 10 Tf
+(trailing /SENT\), using whole-word matching so legitimate work narrations like SHOP HELPER) Tj
+0 -13 Td
+/FR 10 Tf
+(are preserved.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Non-EMI Autopays: When estimating existing_emi, we exclude NACH/ECS debits for SIP, MUTUAL) Tj
+0 -13 Td
+/FR 10 Tf
+(FUND, INSURANCE, LIC, ELECTRICITY, WATER, BROADBAND, and RENT so investments and utility) Tj
+0 -13 Td
+/FR 10 Tf
+(bills are not mistaken for debt obligations.) Tj
+0 -8 Td
+/FR 10 Tf
+() Tj
+0 -20 Td
+/FB 13 Tf
+(3. Affordability Rule Justification) Tj
+0 -13 Td
+/FR 10 Tf
+(We set max_emi = 0.28  stable_monthly_income \(28% of estimated stable income\) and) Tj
+0 -13 Td
+/FR 10 Tf
+(income_lower_bound = 0.70  stable_monthly_income \(0.60  stable_monthly_income for thin files\).) Tj
+0 -13 Td
+/FR 10 Tf
+(Under the evaluation metric, over-lending \(max_emi  0.40  true_income\) carries a 3x penalty) Tj
+0 -13 Td
+/FR 10 Tf
+(compared to under-lending \(max_emi < 0.20  true_income\), while 0.30  true_income is the centre) Tj
+0 -13 Td
+/FR 10 Tf
+(of the safe lending band. Choosing 0.28 rather than 0.30 builds in a small asymmetric safety) Tj
+0 -13 Td
+/FR 10 Tf
+(buffer against noisy months-keeping max_emi safely below 0.40  true_income whenever estimate <=) Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Length 2846 >>
+stream
+BT
+56 780 Td
+/FR 10 Tf
+(1.42  truth, while remaining well above 0.20  true_income unless income is underestimated by) Tj
+0 -13 Td
+/FR 10 Tf
+(more than 28%.) Tj
+0 -8 Td
+/FR 10 Tf
+() Tj
+0 -20 Td
+/FB 13 Tf
+(4. Thin-Data & Partial-Month Handling) Tj
+0 -13 Td
+/FR 10 Tf
+(When months_available <= 2, cross-month repeatability cannot be fully verified. We apply a 10%) Tj
+0 -13 Td
+/FR 10 Tf
+(safety haircut \(0.9x\), widen the lower bound to 60%, and on 1-month histories filter out) Tj
+0 -13 Td
+/FR 10 Tf
+(isolated round-amount \(= Rs. 2,000, multiples of Rs. 500\) UPI transfers lacking work cues. When) Tj
+0 -13 Td
+/FR 10 Tf
+(the final month stops mid-month \(max day <= 20 and credits < 65% of prior-month median\), we) Tj
+0 -13 Td
+/FR 10 Tf
+(exclude that partial month from the baseline so mid-month truncation does not depress stable) Tj
+0 -13 Td
+/FR 10 Tf
+(income, and surface explicit Hindi/English caveats in explain.py.) Tj
+0 -8 Td
+/FR 10 Tf
+() Tj
+0 -20 Td
+/FB 13 Tf
+(5. Where Our Estimator Can Still Fail) Tj
+0 -13 Td
+/FR 10 Tf
+(- Disguised Informal Loans: A 1-month statement containing an unlabelled P2P credit of an) Tj
+0 -13 Td
+/FR 10 Tf
+(odd \(non-round\) amount with no personal note cannot be distinguished from a genuine) Tj
+0 -13 Td
+/FR 10 Tf
+(freelance/cash-job payout without multi-month history.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Unlabelled Cash-Only Earners: Borrowers who receive irregular cash deposits with generic) Tj
+0 -13 Td
+/FR 10 Tf
+(narrations \(CASH DEPOSIT\) and no UPI trail can be under-estimated if deposits occur in fewer) Tj
+0 -13 Td
+/FR 10 Tf
+(than 60% of months.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Unmarked EMIs: A loan repaid via a plain person-to-person UPI transfer \(UPI/NAME/pay\)) Tj
+0 -13 Td
+/FR 10 Tf
+(without EMI, LOAN, AUTOPAY, NACH, or ECS cues will not be captured in existing_emi.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Loan or salary-advance apps that aren't in the keyword list can still pass as income on) Tj
+0 -13 Td
+/FR 10 Tf
+(1-month files.) Tj
+0 -13 Td
+/FR 10 Tf
+(- "Existing EMI" counts only loans still running at the end of the statement, so closed) Tj
+0 -13 Td
+/FR 10 Tf
+(loans are ignored.) Tj
+0 -13 Td
+/FR 10 Tf
+(- Stale income after a job loss: a salary that stops in the last months still shapes the) Tj
+0 -13 Td
+/FR 10 Tf
+(40th-percentile baseline; the statement alone cannot prove the job ended rather than a) Tj
+0 -13 Td
+/FR 10 Tf
+(seasonal gap, so we do not zero it \(the explainer flags that future job loss cannot be) Tj
+0 -13 Td
+/FR 10 Tf
+(concluded\).) Tj
+0 -13 Td
+/FR 10 Tf
+(- Peak-only windows: if every observed month is a festive-peak month, no off-peak reference) Tj
+0 -13 Td
+/FR 10 Tf
+(exists and the baseline can run high; likewise a plain person-to-person UPI debit with no) Tj
+0 -13 Td
+/FR 10 Tf
+(EMI/NACH/AUTO DEBIT cue cannot be told apart from spending, so it stays out of existing_emi.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 7 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 3 0 R >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 7 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 4 0 R >>
+endobj
+7 0 obj
+<< /Type /Pages /Kids [5 0 R 6 0 R] /Count 2 >>
+endobj
+8 0 obj
+<< /Type /Catalog /Pages 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000005332 00000 n 
+0000008230 00000 n 
+0000008362 00000 n 
+0000008494 00000 n 
+0000008557 00000 n 
+trailer
+<< /Size 9 /Root 8 0 R >>
+startxref
+8606
+%%EOF

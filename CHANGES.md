@@ -15,3 +15,24 @@ Found by `stress_cases.py`: tricky cases written independently of `generate_case
 
 Re-run: `python stress_cases.py --repo . --out stress.jsonl --seed 7` then
 `python stress_report.py --repo . --cases stress.jsonl`.
+
+## Second wave (`stress_cases2.py`, probed first, all failed before the fix)
+
+| Weakness | Fix |
+|---|---|
+| Employer switch mid-window: each salary source in 3/6 months, all dropped, income 0 | Salary credits pooled as a class for the 60% recurrence test |
+| Gig platform switch mid-window: same failure for weekly payouts | `PAYOUT` credits pooled the same way |
+| Newer loan apps (`SMARTCOIN`, `DHANI`, `RUPEEK`), spaced `EARLY SALARY APP` | Added to the whole-word loan-app list |
+| `WAGE` (singular) from a finance employer dropped by the `FINANCE` cue | Salary cues now include `WAGE`/`REMUNERATION` |
+| Supplier pass-through worded `stock payment` (no refund word) counted | `SUPPLIER`/`DISTRIBUTOR`/`WHOLESALER` credits excluded unless salary/business-UPI |
+| Insurance claim / FD maturity on a thin file counted | `CLAIM`/`MATURITY` added to non-income cues |
+| EMI as `AUTO DEBIT`/`STANDING INSTRUCTION` to a `LENDING` company missed | Added autopay phrases and `LENDING` as an EMI-strong word |
+| Two loans, same lender, one closed: EMI overstated (median of combined months) | EMI grouping keeps short loan suffixes (`EMI-101` vs `EMI-102`); only 6+ digit refs normalised |
+
+Also fixed: `explain.py` reason key renamed to match `run.py`
+(`thin_file_unverified_round_credit`) and `report/decision_memo.md` aligned
+with the shipped logic. Left as documented limits (memo section 5): stale
+income after a job loss and peak-only windows.
+
+Re-run: `python stress_cases2.py --repo . --out stress2.jsonl --seed 11` then
+`python stress_report.py --repo . --cases stress2.jsonl`.

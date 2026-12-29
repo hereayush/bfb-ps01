@@ -1,0 +1,331 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 397 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(PS-01 Paycheque Finder) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Team TB-098) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Stable income + safe EMI estimate from messy bank statements) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Zero-dependency Python. One command: python run.py --input cases --output) Tj
+0 -17 Td
+/FR 11.5 Tf
+(  predictions.csv) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Length 367 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(The problem) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Informal and gig borrowers have no single payslip) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Loans, refunds, gifts and self-transfers look like income) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Counting them overstates income and over-lends \(penalised 3x\)) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Length 484 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(What we count as income) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Salary / payroll / wages, even at finance-sector employers) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Gig platform payouts and merchant UPI grouped by work purpose) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Only sources recurring in at least 60% of months; salary and payout classes pooled so) Tj
+0 -17 Td
+/FR 11.5 Tf
+(  employer/platform switches are not zeroed) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Length 414 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(What we deliberately ignore) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Loans and salary advances, including keyword-free loan apps) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Refunds, supplier pass-throughs, claims and maturities) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Self-transfers and family / P2P gifts, with whole-word matching so honest names survive) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Length 431 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(Affordability rule) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Stable income = 40th-percentile month \(festive peaks cannot inflate it\)) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- max_emi = 28% of stable income; lower bound 70% \(60% on thin files\)) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Existing EMI counts only loans still running; SIPs, insurance and utilities excluded) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Length 389 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(Thin and partial data) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- 1-2 months: 10% haircut, wider lower bound, round-credit filter) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Truncated final month excluded from the baseline) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Explainer states in Hindi and English what can and cannot be concluded) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Length 395 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(Results \(verified\)) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- 100/100 cases: score 100.0, existing EMI wrong in 0) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- 500 dev cases: score 100.0, existing EMI wrong in 0) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- 192 independent stress cases: about 99.5, no over-lending; 40 second-wave cases: 100.0) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+10 0 obj
+<< /Length 505 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(Honesty: where it can still fail) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Unlabelled one-off credits on a 1-month file cannot be told from freelance pay) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Income that stopped, or a peak-only window, has no off-peak reference in the statement) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Plain person-to-person EMI debits with no autopay cue stay undetected - all stated in) Tj
+0 -17 Td
+/FR 11.5 Tf
+(  the memo) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Length 443 >>
+stream
+BT
+56 780 Td
+/FB 17 Tf
+(Test cases we contribute) Tj
+0 -17 Td
+/FR 11.5 Tf
+(- 100 validated cases, 6 personas, festive peaks, mid-window EMIs, thin and partial files) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Two extra adversarial waves \(192 + 40\) targeting traps other estimators miss) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+0 -17 Td
+/FR 11.5 Tf
+(- Every case distinct; truth checked against the credit-validity rule) Tj
+0 -8 Td
+/FR 6 Tf
+() Tj
+ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 3 0 R >>
+endobj
+13 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 4 0 R >>
+endobj
+14 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 5 0 R >>
+endobj
+15 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 6 0 R >>
+endobj
+16 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 7 0 R >>
+endobj
+17 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 8 0 R >>
+endobj
+18 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 9 0 R >>
+endobj
+19 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 10 0 R >>
+endobj
+20 0 obj
+<< /Type /Page /Parent 21 /MediaBox [0 0 595 842] /Resources << /Font << /FR 1 0 R /FB 2 0 R >> >> /Contents 11 0 R >>
+endobj
+21 0 obj
+<< /Type /Pages /Kids [12 0 R 13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R 19 0 R 20 0 R] /Count 9 >>
+endobj
+22 0 obj
+<< /Type /Catalog /Pages 21 0 R >>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000000009 00000 n 
+0000000079 00000 n 
+0000000154 00000 n 
+0000000602 00000 n 
+0000001020 00000 n 
+0000001555 00000 n 
+0000002020 00000 n 
+0000002502 00000 n 
+0000002942 00000 n 
+0000003388 00000 n 
+0000003945 00000 n 
+0000004440 00000 n 
+0000004574 00000 n 
+0000004708 00000 n 
+0000004842 00000 n 
+0000004976 00000 n 
+0000005110 00000 n 
+0000005244 00000 n 
+0000005378 00000 n 
+0000005513 00000 n 
+0000005648 00000 n 
+0000005763 00000 n 
+trailer
+<< /Size 23 /Root 22 0 R >>
+startxref
+5814
+%%EOF
